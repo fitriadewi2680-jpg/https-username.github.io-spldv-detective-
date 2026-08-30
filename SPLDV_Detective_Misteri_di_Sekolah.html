@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPLDV Detective: Misteri di Sekolah</title>
+<style>
+  :root{
+    --navy:#0b1830; --navy2:#14284a; --blue:#1e4d8f; --yellow:#f4c542;
+    --white:#f8fbff; --muted:#aebbd0; --green:#39b87f; --red:#e45c5c;
+    --card:#132542; --line:#294263; --shadow:0 18px 50px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; font-family:Inter,Segoe UI,Arial,sans-serif;
+    background:radial-gradient(circle at 15% 10%,#1d3c68 0,#0b1830 38%,#060d1d 100%);
+    color:var(--white); overflow-x:hidden;
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  .app{max-width:1120px;margin:auto;padding:22px 18px 36px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.4px}
+  .brand-icon{width:42px;height:42px;border-radius:13px;background:var(--yellow);color:var(--navy);display:grid;place-items:center;font-size:22px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{background:rgba(255,255,255,.07);border:1px solid var(--line);padding:9px 13px;border-radius:999px;color:#dce7f7;font-size:13px}
+  .screen{display:none;animation:fade .28s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .hero,.panel{background:linear-gradient(145deg,rgba(20,40,74,.96),rgba(11,24,48,.96));border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+  .hero{min-height:70vh;display:grid;place-items:center;text-align:center;padding:44px 25px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;border:1px solid rgba(244,197,66,.18);box-shadow:0 0 0 35px rgba(244,197,66,.04),0 0 0 70px rgba(244,197,66,.025)}
+  .hero-content{position:relative;max-width:700px}
+  .magnify{font-size:70px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+  h1{font-size:clamp(34px,7vw,70px);line-height:.98;margin:16px 0 10px}
+  h2{font-size:clamp(25px,4vw,38px);margin:0 0 12px}
+  h3{margin:0 0 8px}
+  .subtitle{color:#c8d5e8;font-size:18px}
+  .yellow{color:var(--yellow)}
+  .btn{
+    border:0;border-radius:14px;padding:13px 18px;font-weight:800;transition:.18s;
+    background:var(--yellow);color:var(--navy);box-shadow:0 7px 18px rgba(244,197,66,.18)
+  }
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  .btn.secondary{background:#203b63;color:white;border:1px solid #35557f;box-shadow:none}
+  .btn.danger{background:var(--red);color:white}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+  .panel{padding:25px}
+  .section-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:18px}
+  .case-text{font-size:17px;line-height:1.7;color:#d5dfed}
+  .suspects{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+  .suspect{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+  .avatar{font-size:45px;margin-bottom:8px}
+  .location{color:var(--muted);font-size:13px}
+  .progress-wrap{margin:0 0 22px}
+  .progress-meta{display:flex;justify-content:space-between;color:#b9c7da;font-size:13px;margin-bottom:8px}
+  .progress{height:10px;background:#071328;border-radius:99px;overflow:hidden;border:1px solid #223b5e}
+  .progress > div{height:100%;background:var(--yellow);width:0%;transition:.35s}
+  .question-tag{display:inline-block;background:#203e68;color:#dce9fb;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+  .question{font-size:19px;line-height:1.7;color:#eef5ff;margin:16px 0}
+  .equations{background:#09172c;border:1px solid #29405f;border-radius:15px;padding:14px 17px;font-size:18px;line-height:1.9;font-weight:700}
+  .inputs{display:flex;gap:15px;flex-wrap:wrap;margin:22px 0}
+  .input-group{flex:1;min-width:170px}
+  label{display:block;color:#c6d4e7;font-weight:700;margin-bottom:7px}
+  input{width:100%;padding:14px 15px;border-radius:12px;border:1px solid #3a5578;background:#07152b;color:white;outline:none}
+  input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(244,197,66,.12)}
+  .feedback{min-height:54px;border-radius:13px;padding:14px 16px;margin-top:14px;display:none;font-weight:700}
+  .feedback.show{display:block}.feedback.ok{background:rgba(57,184,127,.12);border:1px solid rgba(57,184,127,.45);color:#7ce3b0}
+  .feedback.bad{background:rgba(228,92,92,.1);border:1px solid rgba(228,92,92,.4);color:#ff9d9d}
+  .clue{margin-top:18px;background:linear-gradient(135deg,#192f51,#0c1d38);border:1px solid #4b6382;border-left:5px solid var(--yellow);padding:18px;border-radius:14px}
+  .clue-title{font-weight:900;color:var(--yellow);margin-bottom:7px}
+  .eliminated{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .tag-out{background:rgba(228,92,92,.1);border:1px solid rgba(228,92,92,.3);color:#ffaaaa;padding:7px 10px;border-radius:999px;font-size:13px}
+  .board{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+  .mini-board{background:#0a172c;border:1px solid var(--line);border-radius:18px;padding:18px}
+  .timeline{display:grid;gap:10px}
+  .step{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.035);color:#9fb0c7}
+  .step.done{color:#dff8ec}.dot{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#223b5d;font-size:12px;font-weight:900}
+  .step.done .dot{background:var(--green);color:#062116}
+  .final-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+  .choice{border:1px solid var(--line);background:#102442;color:white;border-radius:18px;padding:22px 12px;text-align:center;font-weight:900;font-size:17px;transition:.18s}
+  .choice:hover:not(:disabled){transform:translateY(-3px);border-color:var(--yellow);background:#183158}
+  .choice:disabled{cursor:not-allowed;opacity:.5}
+  .result{text-align:center;padding:35px 20px}
+  .result-icon{font-size:64px}
+  .score{font-size:44px;font-weight:900;color:var(--yellow);margin:10px 0}
+  .summary{max-width:560px;margin:20px auto;text-align:left;display:grid;gap:9px}
+  .summary div{background:rgba(255,255,255,.05);border:1px solid var(--line);padding:11px 13px;border-radius:10px}
+  .small{font-size:13px;color:var(--muted)}
+  .modal{position:fixed;inset:0;background:rgba(2,7,16,.72);display:none;place-items:center;padding:20px;z-index:10}
+  .modal.show{display:grid}
+  .modal-card{max-width:650px;width:100%;background:#112442;border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:var(--shadow)}
+  ul{line-height:1.8;color:#d0dceb}
+  @media(max-width:800px){
+    .suspects,.final-grid{grid-template-columns:repeat(2,1fr)}
+    .board{grid-template-columns:1fr}
+  }
+  @media(max-width:520px){
+    .app{padding:14px 11px 25px}.panel{padding:18px;border-radius:19px}
+    .suspects,.final-grid{grid-template-columns:1fr 1fr}.stats{display:none}
+    .hero{min-height:78vh;padding:25px 17px}
+    .question{font-size:17px}.equations{font-size:16px}
+    .actions .btn{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon">🔎</div><div>SPLDV DETECTIVE</div></div>
+    <div class="stats">
+      <div class="pill">⭐ Skor: <b id="scoreTop">0</b></div>
+      <div class="pill">🧩 Petunjuk: <b id="clueTop">0/4</b></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="screen active">
+      <div class="hero">
+        <div class="hero-content">
+          <div class="magnify">🕵️‍♂️</div>
+          <h1>SPLDV <span class="yellow">DETECTIVE</span></h1>
+          <div class="subtitle">Misteri di Sekolah</div>
+          <p class="case-text">Pecahkan kasus hilangnya kotak perlengkapan lomba dengan kemampuan Sistem Persamaan Linear Dua Variabel.</p>
+          <div class="actions">
+            <button class="btn" onclick="startCase()">▶️ MULAI INVESTIGASI</button>
+            <button class="btn secondary" onclick="openModal('how')">📖 CARA BERMAIN</button>
+            <button class="btn secondary" onclick="openModal('help')">📚 BANTUAN SPLDV</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="case" class="screen">
+      <div class="panel">
+        <div class="section-head">
+          <div><span class="question-tag">📁 BERKAS KASUS</span><h2 style="margin-top:12px">Kotak Perlengkapan Hilang</h2></div>
+          <div class="pill">Kasus #X-SPLDV</div>
+        </div>
+        <p class="case-text">“Kotak perlengkapan lomba milik kelas hilang dari ruang kelas. Pada saat kejadian, terdapat empat siswa di sekitar sekolah. Mereka berada di lokasi yang berbeda. Gunakan kemampuan SPLDV untuk mengumpulkan petunjuk dan mencari tahu siapa yang terlibat.”</p>
+        <h3 style="margin-top:25px">🔎 Daftar Tersangka</h3>
+        <div class="suspects">
+          <div class="suspect"><div class="avatar">👦</div><b>Andi</b><div class="location">Kantin</div></div>
+          <div class="suspect"><div class="avatar">🧑</div><b>Bima</b><div class="location">Perpustakaan</div></div>
+          <div class="suspect"><div class="avatar">👧</div><b>Citra</b><div class="location">Depan Kelas</div></div>
+          <div class="suspect"><div class="avatar">👩</div><b>Dinda</b><div class="location">Lapangan</div></div>
+        </div>
+        <div class="actions"><button class="btn" onclick="showLevel(1)">🔎 MULAI PENYELIDIKAN</button></div>
+      </div>
+    </section>
+
+    <section id="level" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-meta"><span id="progressText">Investigasi 1 dari 4</span><span id="progressPercent">25%</span></div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+      <div class="board">
+        <div class="panel">
+          <span id="qTag" class="question-tag">🔎 PETUNJUK 1</span>
+          <h2 id="qTitle" style="margin-top:12px">Soal SPLDV</h2>
+          <div id="qText" class="question"></div>
+          <div id="equations" class="equations"></div>
+          <div id="inputArea" class="inputs"></div>
+          <button id="submitBtn" class="btn" onclick="submitAnswer()">SUBMIT JAWABAN</button>
+          <div id="feedback" class="feedback"></div>
+          <div id="clueBox"></div>
+        </div>
+        <aside class="mini-board">
+          <h3>🗂️ Papan Investigasi</h3>
+          <p class="small">Selesaikan soal untuk membuka petunjuk.</p>
+          <div class="timeline">
+            <div id="step1" class="step"><span class="dot">1</span><span>Petunjuk 1</span></div>
+            <div id="step2" class="step"><span class="dot">2</span><span>Petunjuk 2</span></div>
+            <div id="step3" class="step"><span class="dot">3</span><span>Petunjuk 3</span></div>
+            <div id="step4" class="step"><span class="dot">4</span><span>Petunjuk terakhir</span></div>
+          </div>
+          <h3 style="margin-top:22px">🚫 Tersingkir</h3>
+          <div id="eliminated" class="eliminated"><span class="small">Belum ada.</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="final" class="screen">
+      <div class="panel">
+        <div class="section-head">
+          <div><span class="question-tag">🕵️ FINAL INVESTIGASI</span><h2 style="margin-top:12px">SIAPA PELAKUNYA?</h2></div>
+          <div class="pill">⚠️ 1 kesempatan</div>
+        </div>
+        <p class="case-text">Seluruh petunjuk telah terkumpul. Analisis papan investigasi, lalu pilih satu tersangka. <b>Pilihan akan langsung dikunci dan tidak dapat diubah.</b></p>
+        <div class="final-grid">
+          <button class="choice" onclick="chooseSuspect('Andi',this)">👦<br>ANDI</button>
+          <button class="choice" onclick="chooseSuspect('Bima',this)">🧑<br>BIMA</button>
+          <button class="choice" onclick="chooseSuspect('Citra',this)">👧<br>CITRA</button>
+          <button class="choice" onclick="chooseSuspect('Dinda',this)">👩<br>DINDA</button>
+        </div>
+        <div id="finalResult"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal" onclick="closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div id="modalContent"></div>
+    <div class="actions"><button class="btn secondary" onclick="closeModal()">TUTUP</button></div>
+  </div>
+</div>
+
+<script>
+const levels = {
+  1:{
+    title:"Petunjuk 1 — Kantin",
+    text:"2 roti dan 1 susu berharga Rp17.000. 1 roti dan 2 susu berharga Rp19.000. Jika x = harga roti dan y = harga susu, tentukan nilai x dan y.",
+    eq:"2x + y = 17.000<br>x + 2y = 19.000",
+    vars:["x","y"], answers:[5000,7000],
+    clue:"Pelaku <b>tidak berada di kantin</b>.", out:"Andi"
+  },
+  2:{
+    title:"Petunjuk 2 — Perpustakaan",
+    text:"Jumlah dua bilangan adalah 20. Selisih kedua bilangan tersebut adalah 4. Tentukan nilai x jika x adalah bilangan yang lebih besar.",
+    eq:"x + y = 20<br>x − y = 4",
+    vars:["x"], answers:[12],
+    clue:"Pelaku <b>tidak berada di perpustakaan</b>.", out:"Bima"
+  },
+  3:{
+    title:"Petunjuk 3 — Depan Kelas / Lapangan",
+    text:"3 pensil dan 2 buku berharga Rp16.000. 2 pensil dan 3 buku berharga Rp19.000. Jika x = harga pensil dan y = harga buku, tentukan nilai x dan y.",
+    eq:"3x + 2y = 16.000<br>2x + 3y = 19.000",
+    vars:["x","y"], answers:[2000,5000],
+    clue:"Pelaku berada di <b>depan kelas atau lapangan</b>.", out:null
+  },
+  4:{
+    title:"Petunjuk Terakhir — Koperasi",
+    text:"Di koperasi sekolah, 2 buku dan 1 pulpen berharga Rp13.000. 1 buku dan 2 pulpen berharga Rp11.000. Jika x = harga buku dan y = harga pulpen, tentukan nilai x dan y.",
+    eq:"2x + y = 13.000<br>x + 2y = 11.000",
+    vars:["x","y"], answers:[5000,3000],
+    clue:"Pelaku berada di <b>depan kelas</b>.", out:"Dinda"
+  }
+};
+let current=1, score=0, clueCount=0, solved={1:false,2:false,3:false,4:false}, finalLocked=false;
+
+function setScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function startCase(){resetGame();setScreen('case')}
+function resetGame(){
+  current=1;score=0;clueCount=0;solved={1:false,2:false,3:false,4:false};finalLocked=false;
+  document.getElementById('scoreTop').textContent=score;
+  document.getElementById('clueTop').textContent='0/4';
+  document.getElementById('finalResult').innerHTML='';
+  document.querySelectorAll('.choice').forEach(b=>b.disabled=false);
+  [1,2,3,4].forEach(i=>document.getElementById('step'+i).classList.remove('done'));
+  document.getElementById('eliminated').innerHTML='<span class="small">Belum ada.</span>';
+}
+function showLevel(n){
+  current=n; setScreen('level'); renderLevel();
+}
+function renderLevel(){
+  const q=levels[current];
+  document.getElementById('qTag').textContent='🔎 PETUNJUK '+current;
+  document.getElementById('qTitle').textContent=q.title;
+  document.getElementById('qText').textContent=q.text;
+  document.getElementById('equations').innerHTML=q.eq;
+  document.getElementById('progressText').textContent='Investigasi '+current+' dari 4';
+  document.getElementById('progressPercent').textContent=(current*25)+'%';
+  document.getElementById('progressBar').style.width=(current*25)+'%';
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('feedback').textContent='';
+  document.getElementById('clueBox').innerHTML=solved[current]?clueHTML(q):'';
+  const area=document.getElementById('inputArea'); area.innerHTML='';
+  q.vars.forEach(v=>{
+    const wrap=document.createElement('div');wrap.className='input-group';
+    wrap.innerHTML=`<label>${v} =</label><input id="ans-${v}" type="number" inputmode="numeric" placeholder="Masukkan jawaban">`;
+    area.appendChild(wrap);
+  });
+  q.vars.forEach(v=>document.getElementById('ans-'+v).addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer()}));
+  document.getElementById('submitBtn').textContent=solved[current]?'PETUNJUK SUDAH TERBUKA':'SUBMIT JAWABAN';
+  document.getElementById('submitBtn').disabled=solved[current];
+}
+function clueHTML(q){
+  return `<div class="clue"><div class="clue-title">🔎 PETUNJUK ${current} TERBUKA</div><div>${q.clue}</div></div>`;
+}
+function submitAnswer(){
+  if(solved[current]) return;
+  const q=levels[current];
+  const values=q.vars.map(v=>Number(document.getElementById('ans-'+v).value));
+  const correct=values.every((v,i)=>Number.isFinite(v)&&v===q.answers[i]);
+  const fb=document.getElementById('feedback');
+  if(!correct){
+    fb.className='feedback show bad';
+    fb.textContent=current===1?'❌ Jawaban belum tepat. Coba hitung kembali!':'❌ Jawaban belum tepat. Coba lagi!';
+    return;
+  }
+  solved[current]=true; clueCount++; score+=25;
+  document.getElementById('scoreTop').textContent=score;
+  document.getElementById('clueTop').textContent=clueCount+'/4';
+  document.getElementById('step'+current).classList.add('done');
+  fb.className='feedback show ok';
+  fb.textContent=current===1?'✅ Benar! Kamu mendapatkan Petunjuk 1.':'✅ Benar! Petunjuk '+current+' terbuka.';
+  document.getElementById('clueBox').innerHTML=clueHTML(q);
+  document.getElementById('submitBtn').disabled=true;
+  if(q.out) updateEliminated(q.out);
+  if(current<4){
+    const b=document.createElement('button');b.className='btn';b.style.marginTop='15px';
+    b.textContent=current===1?'LANJUT KE PETUNJUK 2':current===2?'LANJUT KE PETUNJUK 3':'LANJUT KE PETUNJUK TERAKHIR';
+    b.onclick=()=>showLevel(current+1);
+    document.getElementById('clueBox').appendChild(b);
+  }else{
+    const b=document.createElement('button');b.className='btn';b.style.marginTop='15px';b.textContent='TENTUKAN PELAKU';
+    b.onclick=()=>setScreen('final');document.getElementById('clueBox').appendChild(b);
+  }
+}
+function updateEliminated(name){
+  const box=document.getElementById('eliminated');
+  if(box.querySelector('.small')) box.innerHTML='';
+  const span=document.createElement('span');span.className='tag-out';span.textContent='❌ '+name+' tersingkir';
+  box.appendChild(span);
+}
+function chooseSuspect(name,clicked){
+  if(finalLocked)return;
+  finalLocked=true;
+  document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+  const res=document.getElementById('finalResult');
+  if(name==='Citra'){
+    score+=50;document.getElementById('scoreTop').textContent=score;
+    res.innerHTML=`<div class="result"><div class="result-icon">🎉</div><h2>KASUS TERPECAHKAN!</h2><p class="case-text">Selamat, Detektif! Berdasarkan seluruh petunjuk, <b>Citra</b> adalah tersangka yang sesuai dengan hasil penyelidikan.</p><div class="score">${score}</div><div class="small">⭐ SKOR AKHIR</div><div class="summary"><div>✅ Petunjuk 1 berhasil</div><div>✅ Petunjuk 2 berhasil</div><div>✅ Petunjuk 3 berhasil</div><div>✅ Petunjuk terakhir berhasil</div><div>✅ Pelaku berhasil ditemukan</div></div><button class="btn" onclick="restartHome()">🔄 MULAI KEMBALI</button></div>`;
+  }else{
+    res.innerHTML=`<div class="result"><div class="result-icon">🚨</div><h2>INVESTIGASI GAGAL</h2><p class="case-text">Analisis pelaku yang kamu pilih tidak sesuai dengan seluruh petunjuk.</p><p><b>Kesempatan menentukan pelaku sudah habis.</b></p><div class="score">${score}</div><div class="small">⭐ SKOR AKHIR</div><div class="actions"><button class="btn" onclick="restartHome()">🔄 MULAI KEMBALI</button></div></div>`;
+  }
+  clicked.blur();
+}
+function restartHome(){resetGame();setScreen('home')}
+function openModal(type){
+  const content= type==='how'
+    ? `<h2>📖 Cara Bermain</h2><ul><li>Baca kasus dan kenali 4 tersangka.</li><li>Selesaikan soal SPLDV pada setiap level.</li><li>Jawaban salah boleh dicoba lagi berkali-kali.</li><li>Jawaban benar membuka satu petunjuk dan menambah skor.</li><li>Setelah 4 petunjuk terbuka, tentukan pelaku.</li><li>⚠️ Pilihan pelaku hanya satu kali dan langsung terkunci.</li></ul>`
+    : `<h2>📚 Bantuan SPLDV</h2><p class="case-text">SPLDV adalah dua persamaan linear dengan dua variabel. Kamu dapat menggunakan metode substitusi, eliminasi, atau campuran.</p><div class="equations">Contoh:<br>2x + y = 10<br>x + y = 7<br><br>Kurangkan persamaan → x = 3, lalu substitusi untuk mendapatkan y = 4.</div>`;
+  document.getElementById('modalContent').innerHTML=content;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(e){if(!e||e.target.id==='modal')document.getElementById('modal').classList.remove('show')}
+</script>
+</body>
+</html>
